@@ -1,0 +1,97 @@
+body{--ink:#183451;--snow:#fff8e8;--honey:#ffdc98;--hand:"Ma Shan Zheng","STKaiti","KaiTi",serif}
+body.card .top-bar,body.card .markup-dock,body.card .hud-panel,body.card .meme-fab,body.card .mobileHome,body.card .ui-restore-btn,body.card .hint-pill,.card #btnRestoreUi{display:none!important}
+.card .app-shell{padding:calc(64px + env(safe-area-inset-top)) 1px calc(92px + env(safe-area-inset-bottom))}
+.card #mainCanvas{cursor:default}
+#winter *{box-sizing:border-box}
+#winter, #winter button, #winter a,dialog button{font:500 14px/1.45 system-ui,"PingFang SC",sans-serif}
+#winter button,#winter a,dialog button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#winter button,#winter a{color:inherit;text-decoration:none;background:none;border:0;padding:0}
+#winter button:focus-visible,#winter a:focus-visible,dialog button:focus-visible{outline:3px solid #f4b763;outline-offset:3px}
+#winter [hidden],dialog [hidden]{display:none!important}
+#winter .tools,#winter .dock,#winter .back{position:fixed;z-index:43;display:flex;align-items:center;gap:6px;color:#fff7de;border:1px solid #fff2cf59;background:#0c2039e6;box-shadow:0 7px 26px #00102138,inset 0 0 0 3px #fff1c008;border-radius:32px;padding:4px;backdrop-filter:blur(14px)}
+#winter .tools{top:calc(14px + env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right))}
+#winter .dock{bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap}
+#winter .dock button,#winter .tools button,#winter .tools a,#winter .back{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 13px;min-height:42px;border-radius:25px;font-size:13px}
+#winter .tools a,#winter .dock .play{background:linear-gradient(125deg,#ffedc6,#eec184);color:#27364c;font-weight:700}
+#winter .tools svg,#winter .dock svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#winter .tools button:hover,#winter .dock button:not(.play):hover{background:#ffffff18}
+#winter .back{bottom:calc(10px + env(safe-area-inset-bottom));left:14px;z-index:55}
+.card #winter .back,body:not(.card) #winter :is(.tools,.dock,.tip){display:none}
+body:not(.card)[data-theme] .app-shell{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+body:not(.card).space #winter .back{left:10px;bottom:95px}
+#winter .tip{position:fixed;bottom:calc(82px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffe5b7;text-shadow:0 1px 6px #000;pointer-events:none;font-size:12px;z-index:28;letter-spacing:1px}
+body[data-theme=day] #winter .tip{color:#634730;text-shadow:0 1px 5px #fff}
+#winter .cover{position:fixed;inset:0;z-index:300;overflow:hidden;background:#102849 url(snow-village.svg) center/cover;color:var(--snow);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;transition:opacity .55s}
+#winter .cover.leaving{opacity:0;pointer-events:none}
+.cover::before{content:'';position:absolute;inset:-5%;background:radial-gradient(ellipse at 40% 26%,#74f7e32e,transparent 40%),radial-gradient(ellipse at 80% 35%,#a88aff33,transparent 44%);animation:polar 9s ease-in-out infinite alternate;z-index:-1}
+@keyframes polar{to{transform:translateX(12%) scaleY(1.35)}}
+#weather{position:fixed;inset:0;pointer-events:none;z-index:301;width:100%;height:100%}
+#winter .post{position:relative;margin-top:-7vh;display:grid;place-items:center}
+#winter .kicker{font:600 11px Georgia,serif;letter-spacing:4px;color:#ffdda5}
+#winter .cover h1{font:italic clamp(39px,min(9.8vw,8vh),82px)/1.1 Georgia,serif;color:#fff6d9;text-shadow:0 0 26px #ffda9150;margin:16px 0 8px}
+#winter .introtext{font:clamp(17px,3vmin,24px) var(--hand);letter-spacing:.15em;margin:4px 0 0}
+#winter .mail,#giftLetter .mail{position:relative;display:block;width:min(77vw,44vh,420px);aspect-ratio:1.65;margin:clamp(22px,6vh,68px) auto 0;filter:drop-shadow(0 20px 25px #03153169);animation:drift 4s ease-in-out infinite;border-radius:9px;background:repeating-linear-gradient(135deg,#bb4542 0 10px,#ffeecf 10px 17px,#30567a 17px 27px,#ffeecf 27px 34px);perspective:900px}
+@keyframes drift{0%,100%{transform:translateY(1%) rotate(-4deg)}50%{transform:translateY(-3%) rotate(-2deg)}}
+.mail::before,.mail::after,.mail .flap{content:'';position:absolute;inset:6px;background:#edd8b7;border-radius:4px}
+.mail::after{clip-path:polygon(0 100%,0 96%,50% 32%,100% 96%,100% 100%);background:linear-gradient(#cfab7b,#fff5dc)}
+.mail .flap{clip-path:polygon(0 0,100% 0,100% 3%,53% 57%,50% 58%,47% 57%,0 3%);background:linear-gradient(#fff7e6,#fae3bf 55%,#daba85 56%);z-index:2;transform-origin:top;transition:transform .65s}
+.mail .seal{position:absolute;top:54%;left:50%;transform:translate(-50%,-50%);width:19%;aspect-ratio:1;display:grid;place-items:center;z-index:4;color:#ffe2ae;background:radial-gradient(at 35% 16%,#ee7459,#ab2825 58%,#741e24);border-radius:47% 54% 48% 51%;box-shadow:0 3px 6px #49191888,inset 1px 2px 3px #ffc897aa;transition:.32s}
+.seal svg{width:83%;border:1px solid #ffdb9ba3;border-radius:50%;padding:12%;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.mail .postmark{position:absolute;bottom:9%;right:5%;z-index:3;transform:rotate(-13deg);color:#ab5444;font:italic bold clamp(12px,2vh,17px) Georgia;border-block:1px solid;padding:3px 6px}
+.mail.open .seal{opacity:0;scale:.55}.mail.open .flap{transform:rotateX(175deg)}
+#winter .openmail{margin-top:clamp(32px,6vh,65px);padding:13px 31px;border:1px solid #ffedc49c;background:#102846e8;box-shadow:0 6px 22px #0b243641;color:#fff3cf;letter-spacing:3px;border-radius:40px}
+#winter .skip{position:absolute;top:calc(16px + env(safe-area-inset-top));right:18px;color:#e2efff;padding:10px;font-size:13px}
+#winter .date{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font:bold 11px Georgia;letter-spacing:3px;color:#183451}
+dialog#giftLetter,dialog.game,dialog#ticket{margin:auto;outline:none;max-height:90dvh;width:min(92vw,430px);padding:22px 16px 18px;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
+dialog#giftLetter::backdrop,dialog.game::backdrop,dialog#ticket::backdrop{background:#040e23b8;backdrop-filter:blur(5px)}
+dialog#giftLetter,dialog#ticket{background:#fff7e5;color:#233d58;border:1px solid #ebc783;border-radius:15px;box-shadow:inset 0 0 0 5px #fff6e3,inset 0 0 0 6px #dab885,0 20px 60px #07132b55;text-align:center}
+dialog#giftLetter{padding:32px 27px 23px}
+#giftLetter.sealed{background:none;box-shadow:none;border:0;max-height:100dvh;width:100vw;max-width:none;padding:12vh 0 5vh;overflow:visible}
+#giftLetter .mail{border:none;cursor:pointer;padding:0}
+#giftLetter .mail .seal{background:radial-gradient(at 35% 15%,#7bc8ed,#336caa 56%,#0e3c71)}
+#giftLetter.sealed .paper,#giftLetter:not(.sealed) .sealView{display:none}
+#giftLetter .paper{animation:unfold .56s ease-out;transform-origin:50% 100%}
+@keyframes unfold{from{opacity:0;transform:translateY(40px) scale(.82) rotate(-4deg)}}
+#giftLetter .sealView p{color:white;font-size:16px;letter-spacing:.18em;margin:34px auto 20px}
+#giftLetter .sealView button:not(.mail){background:transparent;color:white;border:0}
+#giftLetter .paper h2{font:25px var(--hand);color:#20466c;text-align:left;margin:14px 0}
+#giftLetter .paper p{color:#233d58;white-space:pre-line;text-align:left;font:19px/1.8 var(--hand);background:repeating-linear-gradient(transparent 0 calc(1.8em - 1px),#bdab8544 calc(1.8em - 1px) 1.8em)}
+#giftLetter .paper p span{transition:opacity .22s}
+#giftLetter .paper small{font:italic 15px Georgia;letter-spacing:2px;color:#945435}
+#giftLetter .paper button,#ticket button{border:none;color:#fff8df;background:#1e4667;border-radius:25px;min-height:44px;padding:9px 15px;cursor:pointer}
+#giftLetter .paper button[data-gift-game]{background:#a34137}
+#giftLetter .paper #finish{background:none;color:#6b5a47;font-size:13px}
+dialog.game{background:linear-gradient(#172e50,#0c1e3b);border:1px solid #e7c38c}
+.game .game-hud{font-size:13px;color:#ffefcf}
+.game button.close{background:none;color:white;border:none}
+.game .game-field{box-shadow:0 0 0 1px #8dbbe247}
+.game .game-field canvas{position:static;height:auto}
+.game .game-overlay{background:#08152873}
+.game .game-overlay button{margin:3px}
+.game .gift-values{flex-wrap:wrap}
+#ticket img{width:100%;border-radius:9px;user-select:auto;-webkit-touch-callout:default}
+#ticket p{font-size:12px;margin:4px 0 12px}
+#ticket button+button{background:transparent;color:var(--ink)}
+@media(max-height:550px){#winter .post{margin:0}#winter .cover h1{font-size:28px;margin:6px}#winter .date,#winter .introtext,#winter .tip{display:none}#winter .openmail{margin-top:18px;padding:7px 18px}.card .app-shell{padding:38px 0 53px}#winter .tools{top:3px}#winter .dock{bottom:4px}dialog.game{padding:9px}.game .game-field{max-width:52vh;margin:auto}.game .gift-goal,.game .game-guide,.game .gift-values{display:none}}
+@media(max-width:365px){#winter .dock button{padding:0 9px}#giftLetter .paper p{font-size:17px}}
+@media(prefers-reduced-motion:reduce){#winter *,#giftLetter *{transition:none!important;animation:none!important}}
+#memory{margin:auto;width: min(92vw,490px);text-align:center;color:#ffebd1;background:#122943;border:1px solid #d4b784;border-radius:20px;padding:16px;max-height:93dvh;overflow:auto}
+#memory::backdrop{background:#040e23bd}
+#memory img{display:block;margin:auto;max-height:64dvh;max-width:100%;border-radius:8px;-webkit-touch-callout:default;user-select:auto}
+#memory p{font:14px system-ui;margin:10px auto}
+#memory button{min-height:44px;padding:8px 16px;background:#ffe3af;border:0;color:#213850;border-radius:24px}
+#memory #closeImage{color:#fff2dc;background:none}
+#giftLetter .paper p span{font:inherit}
+.game .extras{font-size:13px;color:#bee3ff}
+.game .game-result{font-size:14px;color:#ffefc1}
+.game .game-overlay:has(#redeem:not([hidden])){background:#101c37c9}
+.game .game-overlay #redeem{background:#fbcd80;color:#192740}
+#winter .cover h1{font-family:"Caveat",Georgia,serif;font-style:normal;font-size:clamp(40px,min(13.2vw,10vh),100px)}
+@font-face{font-family:"Caveat";src:url(caveat.woff);font-display:swap}
+@media(max-height:550px){#winter .cover h1{font-size:30px}.game .extras{display:none}.game .game-overlay button{min-height:34px;padding:4px 10px}.game .game-result{margin:0}.game .game-hud{font-size:12px}}
+@media(max-width:345px){#winter .dock button{gap:4px;padding:0 7px}.game .game-hud{padding-inline:0;font-size:11px}}
+.game #earned{background:transparent;color:#ffde9d;border:0;text-decoration:underline;text-underline-offset:4px}
+.game form{display:flex;justify-content:center;flex-wrap:wrap}
+.game .game-field{isolation:isolate}
+@media (max-height:650px) and (orientation:portrait){.card .app-shell{padding-bottom:calc(108px + env(safe-area-inset-bottom))}}
+@media (max-height:550px) and (orientation:landscape){#winter .dock{left:12px;transform:none;display:grid;grid-template-columns:1fr;border-radius:25px;bottom:50%;translate:0 50%}#winter .tools{right:10px;top:8px}#winter .tools a,#winter .tools button{padding:0 9px}#winter .tools{flex-direction:column}#winter .cover .mail{width:min(42vh,260px)}#winter .cover .kicker{font-size:9px}.card .app-shell{padding:14px 0 20px}.game #game-title{display:none}.game .game-overlay button{padding:3px 9px;font-size:12px;min-height:32px}}

@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>" />
-  <title>3D 空间点云圣诞树 · Point Cloud Christmas Tree</title>
+  <title>冬日来信 · 星尘圣诞树</title>
   <style>
     :root {
       --panel-bg: rgba(12, 16, 28, 0.66);
@@ -937,8 +937,8 @@
 .gift-values i { width:9px; height:9px; border-radius:2px }
 .gift-pink { background:#ff759d } .gift-green { background:#70ddae } .gift-gold { background:#ffd474 }
 
-dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .game-field canvas{position:static;inset:auto} </style></head>
-<body>
+dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .game-field canvas{position:static;inset:auto} </style><link href="winter.css" rel="stylesheet"><script src="config.js"></script></head>
+<body class="card space"><style>@font-face{font-family:"Ma Shan Zheng";src:url(mashanzheng.woff);font-display:swap}</style>
   <canvas id="canvas"></canvas>
 
   <div class="loading-overlay" id="loadingOverlay" aria-live="polite">
@@ -952,7 +952,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
   <div class="hint-pill" id="hintPill">转一转，找找小蓝灯和蓝色礼物盒</div>
 
-  <a class="mobileHome" href="./index.html">← 手绘版</a>
+  <a class="mobileHome" href="./index.html?inside=1">← 手绘版</a>
   <style>.mobileHome{display:none}@media(max-width:760px){.hint-pill{bottom:82px}.mobileHome{display:block;position:fixed;right:14px;bottom:max(16px,env(safe-area-inset-bottom));padding:11px 16px;background:#171e30db;color:#ffdfa0;border:1px solid #ffc96a80;border-radius:30px;text-decoration:none;font-size:13px;z-index:12}body.ui-hidden .mobileHome{display:none}}</style>
   <aside class="hud-panel" id="hudPanel" aria-label="点云圣诞树控制面板">
     <div class="panel-header">
@@ -1158,9 +1158,9 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
           <div class="slider-row">
             <div class="slider-meta">
               <span>辉光强度 (Bloom)</span>
-              <span class="slider-val" id="valBloom">0.70</span>
+              <span class="slider-val" id="valBloom">0.26</span>
             </div>
-            <input type="range" id="rangeBloom" min="0.0" max="1.5" step="0.05" value="0.70" />
+            <input type="range" id="rangeBloom" min="0.0" max="1.5" step="0.01" value="0.26" />
           </div>
 
           <div class="slider-row">
@@ -1190,7 +1190,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       </div>
 
       <div class="panel-footer">
-        <a href="./index.html" class="footer-link">← 手绘版</a>
+        <a href="./index.html?inside=1" class="footer-link">← 手绘版</a>
         <button type="button" class="footer-btn" id="btnShot" title="保存高清 PNG 壁纸">📸 截图</button>
         <button type="button" class="footer-btn" id="btnShare" title="复制当前配置专属链接">🔗 分享</button>
         <button type="button" class="footer-btn" id="btnReset" title="重置视角与参数">重置</button>
@@ -1203,7 +1203,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
   <script>
     function showReturn(){
      if(window.__TREE_3D_READY__ || document.getElementById('returnLink')) return;
-     const link=document.createElement('a');link.id='returnLink';link.href='./index.html';link.textContent='← 返回手绘版';
+     const link=document.createElement('a');link.id='returnLink';link.href='./index.html?inside=1';link.textContent='← 返回手绘版';
      link.style.cssText='color:#ffe2a4;padding:12px';document.getElementById('loadingOverlay').appendChild(link);
     }
     document.getElementById('canvas').addEventListener('webglcontextcreationerror',()=>{
@@ -1218,15 +1218,9 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     }, 20000);
   </script>
 
-  <script type="module">
-    import {
-      THREE,
-      OrbitControls,
-      EffectComposer,
-      RenderPass,
-      UnrealBloomPass,
-      OutputPass
-    } from "./vendor/three-bundle.min.js";
+  <script src="three-local.js"></script><script type="module">
+const {THREE,OrbitControls,EffectComposer,RenderPass,UnrealBloomPass,OutputPass}=window.THREE_LOCAL;
+
 
     /* =========================================================
      * 1. Deterministic PRNG, Helpers & Toast
@@ -2229,7 +2223,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       }
     }
 
-    const audio = new AudioEngine();
+    const audio = window.winterSound = new AudioEngine();
 
     /* =========================================================
      * 3. Scene, Camera (near = 0.01), Renderer, Composer (Bloom) & OrbitControls
@@ -2241,7 +2235,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       antialias: true,
       powerPreference: "high-performance"
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, innerWidth<760?1.5:2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -2315,7 +2309,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     composer.addPass(bloomPass);
     composer.addPass(outputPass);
 
-    let userBloomStrength = 0.70;
+    let userBloomStrength = 0.26;
 
     /* =========================================================
      * 4. Shared Uniforms Registry
@@ -2324,7 +2318,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     const sharedUniforms = {
       uTime: { value: 0 },
       uTreeRot: { value: 0.0 },
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) },
+      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, innerWidth<760?1.5:2) },
       uPointSize: { value: 1.0 },
       uScatter: { value: 0.0 },
       uMorph: { value: 1.0 },
@@ -2463,9 +2457,9 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
 
               float elevFade = smoothstep(-0.02, 0.2, dir.y) * (1.0 - smoothstep(0.58, 0.92, dir.y));
               vec3 aurCol1 = mix(uTreeColor, vec3(0.08, 0.82, 0.68), 0.42);
-              vec3 aurCol2 = mix(uAccentAltColor, uAccentColor, 0.45);
+              vec3 aurCol2 = vec3(0.24,0.31,0.95);
               vec3 aurora = aurCol1 * band1 * ray1 * 0.19 + aurCol2 * band2 * ray2 * 0.13;
-              darkSky += aurora * elevFade * (1.0 + uAudioBeat * 0.35) * darkMask;
+              darkSky += aurora * 0.48 * elevFade * (1.0 + uAudioBeat * 0.35) * darkMask;
             }
 
             // Glowing Crescent Moon in upper-right winter sky (pure circular halo, zero hard edge)
@@ -7886,7 +7880,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
           const curve = 1.0 - Math.pow(u * 2.0 - 1.0, 2.0);
           return [
             x,
-            -3.62 + (v - 0.5) * worldH + yJitter,
+            -4.05 + (v - 0.5) * worldH + yJitter,
             0.35 + curve * 0.28 + depthJitter
           ];
         } else if (style === "arch") {
@@ -7952,7 +7946,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
           const u = rng() * 1.16 - 0.08;
           const curve = 1.0 - Math.pow(clamp(u, 0, 1) * 2.0 - 1.0, 2.0);
           const x = (u - 0.5) * spanWorldW + gaussRand() * 0.08;
-          const y = -3.62 - worldH * 0.62 + gaussRand() * 0.06;
+          const y = -4.05 - worldH * 0.62 + gaussRand() * 0.06;
           const z = 0.22 + curve * 0.28 + gaussRand() * 0.12;
           pushHalo(x, y, z, rng(), 0.42 + rng() * 0.60, rng() * Math.PI * 2, 0.9 + rng() * 1.7);
         }
@@ -11402,7 +11396,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     if (urlTextStyle && ["ring", "float", "arch", "spiral"].includes(urlTextStyle)) {
       setTextStyle(urlTextStyle, false);
     } else {
-      updateNebulaText(textInput.value, false);
+      setTextStyle("float", false);
     }
 
     const urlPreset = params.get("preset");
@@ -11540,7 +11534,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     if (params.get("scene") === "0") {
       setSceneExtrasVisible(false);
     }
-    if (params.get("autoFw") !== "0" && params.get("fwShow") !== "0") {
+    if (params.get("autoFw") === "1" && params.get("fwShow") !== "0") {
       setFireworkShow(true, false);
     }
     if (params.get("music") !== "0") {
@@ -11841,7 +11835,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
         treeRotateSpeed = 0.55;
         rangeRotateSpeed.value = "0.55";
         valRotateSpeed.textContent = "0.55";
-        textInput.value = "朋友，圣诞快乐";
+        textInput.value = window.WINTER.name+"，圣诞快乐";
         setTextStyle("ring", !immediate);
         if (!silent) showToast("🎄 已还原唯美圣诞星尘树");
         updateMemeButtonStates();
@@ -11891,7 +11885,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     }
     function nearSecret(e) {
       return lightActive && Math.hypot(e.clientX-lightX, e.clientY-lightY) <
-        (e.pointerType === "touch" ? 23 : 14);
+        (e.pointerType === "touch" ? 28 : 16);
     }
 
 
@@ -12045,7 +12039,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
           showToast("截图失败，请重试");
           return;
         }
-        const url = URL.createObjectURL(blob);
+        if(document.body.classList.contains("card")){flashOverlay.classList.remove("flash");window.winterPhoto(blob);return}const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = `3d-christmas-tree-${currentShapeKey}.png`;
@@ -12062,7 +12056,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     btnShare.addEventListener("click", async () => {
       const u = new URL(window.location.href);
       u.search = "";
-      if (textInput.value.trim()) u.searchParams.set("text", textInput.value.trim());
+      if (textInput.value.trim() && textInput.value.trim()!==window.WINTER.name+"，圣诞快乐") u.searchParams.set("text", textInput.value.trim());
       u.searchParams.set("textStyle", currentTextStyleKey);
       u.searchParams.set("shape", currentShapeKey);
       if (currentPresetKey) u.searchParams.set("preset", currentPresetKey);
@@ -12099,9 +12093,9 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       camera.position.copy(getIdealCameraPos());
       controls.target.set(0, 0.15, 0);
 
-      userBloomStrength = 0.70;
-      rangeBloom.value = "0.70";
-      valBloom.textContent = "0.70";
+      userBloomStrength = 0.26;
+      rangeBloom.value = "0.26";
+      valBloom.textContent = "0.26";
 
       sharedUniforms.uPointSize.value = 1.0;
       rangePointSize.value = "1.0";
@@ -12118,7 +12112,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       valScatter.textContent = "0.00";
 
       setLightMode("spiral");
-      textInput.value = "朋友，圣诞快乐";
+      textInput.value = window.WINTER.name+"，圣诞快乐";
       setTextStyle("ring", true);
       setTreeShape("fir");
       setSceneExtrasVisible(true);
@@ -12156,7 +12150,7 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
     window.addEventListener("resize", () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const pr = Math.min(window.devicePixelRatio || 1, 2);
+      const pr = Math.min(window.devicePixelRatio || 1, innerWidth<760?1.5:2);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(pr);
@@ -12298,13 +12292,21 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
       );
     }
 
+    let glide=matchMedia('(prefers-reduced-motion:reduce)').matches?1:0;
+    controls.addEventListener('start',()=>glide=1);
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
+      if(firstFrameDone&&(window.covered||document.querySelector('dialog[open]')))return;
       const elapsed = clock.getElapsedTime();
-
+      if(glide<1&&!roamActive){
+        glide=Math.min(1,glide+dt/3.6);
+        const k=(1-glide)**3;
+        camera.position.copy(getIdealCameraPos()).applyAxisAngle(lightAxis,-.62*k).multiplyScalar(1+.25*k);
+        camera.position.y+=2.3*k;
+      }
       sharedUniforms.uTime.value = elapsed;
-      sharedUniforms.uTreeRot.value += treeRotateSpeed * 0.42 * dt;
+      sharedUniforms.uTreeRot.value += treeRotateSpeed * 0.31 * dt;
 
       // Opening materialization ease-out
       if (introElapsed < INTRO_DURATION) {
@@ -12435,328 +12437,50 @@ dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .ga
 
     animate();
   </script>
-<dialog id="giftLetter" aria-labelledby="giftLetterTitle">
-  <h2 id="giftLetterTitle">朋友，圣诞快乐。</h2>
-  <p>你发现了树上的小秘密。</p>
-  <p>愿你在这个冬天，有热腾腾的晚餐，也有说不完的开心事。</p>
-  <p>送你一场不会融化的雪。<br>圣诞快乐！</p>
-  <div class="gift-actions">
-    <button type="button" data-gift-game>小游戏</button>
-    <form method="dialog"><button>收好这封信</button></form>
-  </div>
+<div id="winter">
+ <nav class="tools"><button id="soundSwitch" aria-label="背景音乐"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-3v13M9 10l11-3"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg><span>音乐</span></button><a id="other" href="./index.html?inside=1">2D 手绘 ↗</a></nav>
+ <nav class="dock">
+ <button id="capture"><svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg>留影</button>
+ <button id="surprise"><svg viewBox="0 0 24 24"><path d="M10 2Q9 10 2 11q7 1 8 10 1-9 8-10-7-1-8-9M19 2v6m-3-3h6m-3 10v6m-3-3h6"/></svg>烟花</button>
+ <button class="play"><svg viewBox="0 0 24 24"><path d="M3 10V3l6 4h6l6-4v7Q25 21 12 21T3 10Z M8 12v1m8-1v1m-6 2q2 3 4 0"/></svg>小游戏</button>
+ <button id="more">探索</button></nav>
+ <button class="back">← 返回贺卡</button>
+ <div class="tip">转一转，找找小蓝灯和蓝色礼物盒</div>
+ <section class="cover" aria-label="冬日来信">
+  <div class="post"><div class="kicker">THE WINTER POST</div><h1>Merry Christmas</h1><div class="introtext"></div>
+  <button class="mail" aria-label="拆开信封"><i class="flap"></i><i class="seal"><svg viewBox="0 0 40 40"><path transform="rotate(0 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(60 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(120 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(180 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(240 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(300 20 20)" d="M20 20V2M14 6L20 12L26 6"/></svg></i><i class="postmark">25 DEC</i></button>
+  <button class="openmail">拆开贺卡</button></div>
+  <button class="skip">跳过开场 ›</button><div class="date">DECEMBER &nbsp; ✦ &nbsp; 25</div>
+ </section>
+</div>
+<canvas id="weather" aria-hidden="true"></canvas>
+<dialog id="giftLetter" aria-label="冬日来信">
+<div class="sealView"><button class="mail" aria-label="拆开信封"><i class="flap"></i><i class="seal"><svg viewBox="0 0 40 40"><path transform="rotate(0 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(60 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(120 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(180 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(240 20 20)" d="M20 20V2M14 6L20 12L26 6"/><path transform="rotate(300 20 20)" d="M20 20V2M14 6L20 12L26 6"/></svg></i><i class="postmark">25 DEC</i></button><p>轻触蓝色火漆，展开来信</p><button id="later">稍后再读</button></div>
+<div class="paper"><small>From the Winter Post</small><h2 id="giftLetterTitle"></h2><p></p><button id="finish">直接读完</button>
+<div class="gift-actions"><button data-gift-game>小游戏</button><form method="dialog"><button>收好这封信</button></form></div></div>
 </dialog>
+<dialog id="ticket" aria-label="圣诞礼物兑换券"><img alt="圣诞礼物兑换券"><p>长按图片保存，或截图留念</p><button id="download">保存兑换券</button><button id="fold">收好</button></dialog>
+<dialog id="memory" aria-label="贺卡留影"><img alt="圣诞贺卡留影"><p>长按图片保存，或点击下载</p><button id="saveImage">下载图片</button><button id="closeImage">返回贺卡</button></dialog>
 <dialog class="game" aria-labelledby="game-title">
   <h2 id="game-title">猫猫接礼物</h2>
   <div class="game-hud">
     <span>分数 <strong id="score">0</strong></span>
-    <span>时间 <strong id="time">30</strong> 秒</span>
+    <span id="chain"></span><span id="best"></span><span>时间 <strong id="time">30</strong> 秒</span>
   </div>
   <div class="game-field" tabindex="0" aria-label="游戏区域。使用左右方向键移动猫猫">
     <canvas width="400" height="290" aria-hidden="true"></canvas>
     <div class="game-overlay">
       <p class="game-result" role="status"></p>
-      <button class="start-game" type="button">开始游戏</button>
+      <button id="redeem" hidden>领取兑换券</button><button class="start-game" type="button">开始游戏</button>
     </div>
   </div>
-  <p class="gift-goal">单局达到 <strong>300 分</strong>，就可以截图来找我兑换圣诞礼物。</p>
-  <p class="game-guide">左右拖动猫猫，也可以按键盘 ← →。</p>
+  <p class="gift-goal">单局达到 <strong>300 分</strong>，即可领取礼物兑换券。</p>
+  <p class="game-guide">左右滑动或按 ← →，每连接 5 件加 25 分。</p>
   <ul class="gift-values" aria-label="礼物分数">
     <li><i class="gift-pink" aria-hidden="true"></i>粉色 10 分</li>
     <li><i class="gift-green" aria-hidden="true"></i>绿色 20 分</li>
     <li><i class="gift-gold" aria-hidden="true"></i>金色 50 分</li>
-  </ul>
-  <form method="dialog"><button class="close">返回礼物信</button></form>
+  </ul><p class="extras">蓝星 +100　·　红袜吸附礼物 4 秒</p>
+  <form method="dialog"><button id="earned" hidden type="button">查看已获兑换券</button><button class="close">返回礼物信</button></form>
 </dialog>
-<script>
-(()=>{
-const ratio = Math.min(window.devicePixelRatio || 1, 2);
-const TAU = Math.PI * 2;
-const game = document.querySelector('.game');
-const field = game.querySelector('.game-field');
-const gameCanvas = field.querySelector('canvas');
-const g = gameCanvas.getContext('2d');
-const startButton = game.querySelector('.start-game');
-const overlay = game.querySelector('.game-overlay');
-const result = game.querySelector('.game-result');
-const scoreLabel = game.querySelector('#score');
-const timeLabel = game.querySelector('#time');
-const gw = 400, gh = 290, catchY = 250, roundSeconds = 30, targetScore = 300;
-gameCanvas.width = gw * ratio;
-gameCanvas.height = gh * ratio;
-g.scale(ratio, ratio);
-const gifts = [
-  {color:'#ff759d', dark:'#b73965', ribbon:'#ffe2bd', points:10},
-  {color:'#70ddae', dark:'#309477', ribbon:'#fff1bd', points:20},
-  {color:'#ffd474', dark:'#c78939', ribbon:'#fff6df', points:50}
-];
-const pressed = new Set();
-const snowfall = Array.from({length:34},()=>[Math.random()*gw,Math.random()*gh,Math.random()*1.7+.3]);
-let falling = [], bursts = [], catX = gw/2, dragging = null;
-let total = 0, elapsed = 0, spawnIn = 0, lastTick = 0, gameFrame = 0;
-let playing = false;
-
-function oval(x,y,rx,ry,color) {
-  g.beginPath();
-  g.ellipse(x,y,rx,ry,0,0,TAU);
-  g.fillStyle=color;
-  g.fill();
-}
-function shape(points,color) {
-  g.beginPath();
-  g.moveTo(...points[0]);
-  for (const point of points.slice(1)) g.lineTo(...point);
-  g.closePath();
-  g.fillStyle=color;
-  g.fill();
-}
-function stroke(draw,color,width) {
-  g.beginPath();
-  draw();
-  g.strokeStyle=color;
-  g.lineWidth=width;
-  g.lineCap='round';
-  g.stroke();
-}
-function kittenFace(paint, blink=false) {
-  function ellipse(x,y,rx,ry,color) {
-    paint.beginPath();
-    paint.ellipse(x,y,rx,ry,0,0,TAU);
-    paint.fillStyle=color;
-    paint.fill();
-  }
-  function curve(color,width,path) {
-    paint.beginPath();
-    path();
-    paint.strokeStyle=color;
-    paint.lineWidth=width;
-    paint.lineCap='round';
-    paint.stroke();
-  }
-  const cream='#fff5e8', lilac='#b3b4e4', rose='#f8abc7', ink='#423753';
-  for (const side of [-1,1]) {
-    paint.save();
-    paint.scale(side,1);
-    paint.beginPath();
-    paint.moveTo(14,-13);
-    paint.quadraticCurveTo(26,-30,32,-29);
-    paint.quadraticCurveTo(38,-27,34,-3);
-    paint.closePath();
-    paint.fillStyle=lilac;
-    paint.fill();
-    ellipse(27,-16,5.7,8.3,rose);
-    paint.restore();
-  }
-  const fur=paint.createLinearGradient(0,-18,0,24);
-  fur.addColorStop(0,'#fffcf4');
-  fur.addColorStop(1,'#ffe2e1');
-  ellipse(0,2,34,24,fur);
-  paint.save();
-  paint.beginPath();
-  paint.ellipse(0,2,34,24,0,0,TAU);
-  paint.clip();
-  ellipse(-25,-16,18,17,lilac);
-  ellipse(26,-19,13,13,'#c2c7ed');
-  paint.restore();
-  for (const side of [-1,1]) {
-    const x=side*12;
-    if (blink) curve(ink,2,()=>{paint.moveTo(x-4,4);paint.quadraticCurveTo(x,0,x+4,4);});
-    else {
-      ellipse(x,2,4.7,6.1,ink);
-      ellipse(x-1.1,-.1,1.65,1.9,'#ffffff');
-      ellipse(x+1.7,4.1,.75,.85,'#b7baff');
-    }
-    ellipse(side*22,10,6.4,3.8,rose);
-    curve('#a79ab6',1.15,()=>{
-      paint.moveTo(side*22,9);paint.lineTo(side*31,7);
-      paint.moveTo(side*23,13);paint.lineTo(side*31,14);
-    });
-  }
-  ellipse(-4,11,5,4,cream);
-  ellipse(4,11,5,4,cream);
-  ellipse(0,8.5,2.9,2,'#af6789');
-  curve(ink,1.4,()=>{
-    paint.moveTo(0,10);paint.quadraticCurveTo(0,16,-5,13);
-    paint.moveTo(0,10);paint.quadraticCurveTo(0,16,5,13);
-  });
-}
-
-function drawCat() {
-  g.save();
-  g.translate(catX,gh-12);
-  oval(0,0,47,7,'#0a193677');
-  stroke(()=>{g.moveTo(18,-7);g.bezierCurveTo(51,-1,56,-25,40,-25);},'#b4b8e5',10);
-  oval(0,-15,26,19,'#fff0e5');
-  oval(0,-18,24,8,'#7daee0');
-  oval(0,-17,5.5,5,'#f7cd7b');
-  g.save();
-  g.translate(0,-43+(playing?Math.sin(elapsed*5)*.8:0));
-  kittenFace(g,playing && elapsed%3.7>3.57);
-  g.restore();
-  shape([[-31,-17],[31,-17],[26,-1],[-26,-1]],'#ad714e');
-  stroke(()=>{g.moveTo(-26,-8);g.lineTo(26,-8);},'#d8a471',1.4);
-  for (let x=-20;x<=20;x+=8) stroke(()=>{g.moveTo(x,-13);g.lineTo(x-2,-3);},'#d19b6c',1.4);
-  stroke(()=>{g.moveTo(-32,-16);g.lineTo(32,-16);},'#efba81',5);
-  oval(-27,-16,5.5,5.1,'#fff2e7');
-  oval(27,-16,5.5,5.1,'#fff2e7');
-  g.restore();
-}
-
-function drawPresent({x,y,type}) {
-  g.fillStyle=type.dark;
-  g.fillRect(x-12,y-9,24,20);
-  g.fillStyle=type.color;
-  g.fillRect(x-13,y-10,26,6);
-  g.fillRect(x-10,y-4,20,13);
-  g.fillStyle=type.ribbon;
-  g.fillRect(x-2,y-10,4,21);
-  stroke(()=>{
-    g.moveTo(x,y-10); g.bezierCurveTo(x-15,y-12,x-5,y-22,x,y-10);
-    g.bezierCurveTo(x+5,y-22,x+15,y-12,x,y-10);
-  },type.ribbon,1.8);
-}
-function drawGame() {
-  const sky=g.createLinearGradient(0,0,0,gh);
-  sky.addColorStop(0,'#111b3f');
-  sky.addColorStop(1,'#426b9b');
-  g.fillStyle=sky;
-  g.fillRect(0,0,gw,gh);
-  for (const [x,y,r] of snowfall) oval(x,(y+elapsed*13)%gh,r,r,'#e8f4ffa8');
-  oval(70,gh+2,140,23,'#aac6e8');
-  oval(320,gh+6,186,29,'#d7eaff');
-  for (const gift of falling) drawPresent(gift);
-  drawCat();
-  for (const burst of bursts) {
-    g.globalAlpha=burst.life/.7;
-    g.fillStyle=burst.color;
-    g.font='bold 17px system-ui';
-    g.textAlign='center';
-    g.fillText('+'+burst.points,burst.x,burst.y);
-  }
-  g.globalAlpha=1;
-}
-function boundCat(x) {
-  catX=Math.max(40,Math.min(gw-40,x));
-}
-function positionCat(event) {
-  const rect=gameCanvas.getBoundingClientRect();
-  boundCat((event.clientX-rect.left)*gw/rect.width);
-}
-function spawnGift(first=false) {
-  const r=Math.random();
-  const type=r<.57?gifts[0]:r<.89?gifts[1]:gifts[2];
-  const x=first?catX:17+Math.random()*(gw-34);
-  falling.push({x,y:-15,speed:91+Math.random()*61+elapsed*3,type});
-}
-function tick(now) {
-  const step=Math.max(0,Math.min((now-lastTick)/1000,.05));
-  lastTick=now;
-  elapsed=Math.min(roundSeconds,elapsed+step);
-  if (pressed.has('ArrowLeft')) boundCat(catX-310*step);
-  if (pressed.has('ArrowRight')) boundCat(catX+310*step);
-  spawnIn-=step;
-  if (spawnIn<=0) {
-    spawnGift();
-    if (elapsed>12 && Math.random()<.4) spawnGift();
-    spawnIn=Math.max(.25,.74-elapsed*.016);
-  }
-  for (const gift of falling) {
-    const previous=gift.y;
-    gift.y+=gift.speed*step;
-    if (previous<catchY && gift.y>=catchY && Math.abs(gift.x-catX)<=41) {
-      total+=gift.type.points;
-      scoreLabel.textContent=total;
-      bursts.push({x:gift.x,y:catchY,life:.7,points:gift.type.points,color:gift.type.ribbon});
-      gift.caught=true;
-    }
-  }
-  falling=falling.filter(gift=>!gift.caught && gift.y<gh+18);
-  bursts=bursts.filter(burst=>burst.life>step);
-  for (const burst of bursts) {
-    burst.life-=step;
-    burst.y-=38*step;
-  }
-  timeLabel.textContent=Math.ceil(roundSeconds-elapsed);
-  drawGame();
-  if (elapsed<roundSeconds) gameFrame=requestAnimationFrame(tick);
-  else {
-    playing=false;
-    result.textContent = total >= targetScore
-      ? '拿到 '+total+' 分！截图来找我兑换圣诞礼物 🎁'
-      : '拿到 '+total+' 分，离兑换还差 '+(targetScore-total)+' 分。';
-    startButton.textContent='再玩一局';
-    overlay.hidden=false;
-    startButton.focus();
-  }
-}
-function resetGame() {
-  cancelAnimationFrame(gameFrame);
-  playing=false;
-  pressed.clear();
-  dragging=null;
-  falling=[];
-  bursts=[];
-  catX=gw/2;
-  total=0;
-  elapsed=0;
-  spawnIn=.55;
-  scoreLabel.textContent='0';
-  timeLabel.textContent=roundSeconds;
-  drawGame();
-}
-const giftLetter = document.getElementById('giftLetter');
-document.querySelector('[data-gift-game]').addEventListener('click',()=>{
-  giftLetter.close();
-  resetGame();
-  result.textContent='';
-  startButton.textContent='开始游戏';
-  overlay.hidden=false;
-  game.showModal();
-  startButton.focus();
-});
-startButton.addEventListener('click',()=>{
-  resetGame();
-  playing=true;
-  overlay.hidden=true;
-  field.focus();
-  spawnGift(true);
-  lastTick=performance.now();
-  gameFrame=requestAnimationFrame(tick);
-});
-game.addEventListener('close',()=>{
-  resetGame();
-  giftLetter.showModal();
-});
-field.addEventListener('keydown',event=>{
-  if (!playing || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
-  event.preventDefault();
-  pressed.add(event.key);
-});
-field.addEventListener('keyup',event=>pressed.delete(event.key));
-field.addEventListener('blur',()=>pressed.clear());
-field.addEventListener('pointerdown',event=>{
-  if (!playing || dragging!==null || event.button!==0) return;
-  dragging=event.pointerId;
-  field.setPointerCapture(event.pointerId);
-  positionCat(event);
-});
-field.addEventListener('pointermove',event=>{
-  if (playing && (dragging===event.pointerId || event.pointerType==='mouse')) positionCat(event);
-});
-field.addEventListener('lostpointercapture',()=>{ dragging=null; });
-
-})();
-</script>
-
-<script>
-window.openWinterLetter=function(withGame){
- const letter=document.getElementById('giftLetter');
- letter.querySelector('[data-gift-game]').hidden=!withGame;
- const x=e=>{if(e.detail&&performance.now()-stamp<200){e.preventDefault();e.stopImmediatePropagation()}};
- const stamp=performance.now();
- letter.addEventListener('click',x,true);
- setTimeout(()=>letter.removeEventListener('click',x,true),220);
- letter.showModal();
-}
-</script>
-</body>
-</html>
+<script>document.querySelector("#textInput").value=window.WINTER.name+"，圣诞快乐"</script><script src="winter.js"></script></body></html>
