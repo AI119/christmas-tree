@@ -911,7 +911,33 @@
       }
     }
   </style>
-</head>
+<meta name="robots" content="noindex,nofollow"><style>#giftLetter,.game {
+  box-sizing:border-box; width:min(calc(100% - 28px),468px); max-height:calc(100dvh - 28px);
+  overflow:auto; padding:22px 16px 16px; text-align:center; color:#f2f6ff;
+  background:linear-gradient(160deg,#25385a,#121d35 70%); border:1px solid #a8c9ed;
+  border-radius:22px; box-shadow:0 16px 55px #05091b9c; font:16px/1.55 system-ui,sans-serif;
+}
+#giftLetter::backdrop,.game::backdrop { background:#080f24b5; }
+#giftLetter h2,.game h2 { margin:0 0 10px; font-size:1.29rem; color:#ffe1b2 }
+#giftLetter p,.game p { margin:8px auto; line-height:1.6; }
+.gift-actions { display:flex; gap:7px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+#giftLetter button,.game button {
+  border:1px solid #d4b184; border-radius:999px; padding:8px 13px; min-height:44px; cursor:pointer;
+  color:#22304d; background:#ffdfa9; font:600 .88rem system-ui,sans-serif;
+}
+#giftLetter button:focus-visible,.game button:focus-visible,.game-field:focus-visible { outline:2px solid #a9dfff; outline-offset:2px }
+.game-hud { display:flex; justify-content:space-between; padding:0 8px 6px; font-variant-numeric:tabular-nums }
+.game-field { position:relative; border-radius:13px; overflow:hidden; touch-action:none }
+.game-field canvas { display:block; width:100%; height:auto; aspect-ratio:400/290 }
+.game-overlay { position:absolute; inset:0; display:grid; place-content:center; justify-items:center; padding:10px; background:#10172ab6 }
+.game-overlay[hidden],.game-result:empty { display:none }
+.game p.gift-goal,.game .game-guide { font-size:.85rem }
+.gift-values { list-style:none; display:flex; justify-content:center; flex-wrap:wrap; gap:5px 12px; margin:0 0 9px; padding:0; font-size:.79rem }
+.gift-values li { display:flex; align-items:center; gap:4px }
+.gift-values i { width:9px; height:9px; border-radius:2px }
+.gift-pink { background:#ff759d } .gift-green { background:#70ddae } .gift-gold { background:#ffd474 }
+
+dialog#giftLetter,dialog.game{margin:auto;overscroll-behavior:contain}dialog .game-field canvas{position:static;inset:auto} </style></head>
 <body>
   <canvas id="canvas"></canvas>
 
@@ -924,8 +950,10 @@
   <div class="merit-layer" id="meritLayer" aria-hidden="true"></div>
   <button type="button" class="meme-fab" id="btnMemeFab" title="一键触发：金钩拜（鳌拜的拜）(B)">🦁 金钩拜！</button>
   <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
-  <div class="hint-pill" id="hintPill">左键旋转 · 双击放烟花 · B 金钩拜 · M 敲木鱼 · H 隐藏面板</div>
+  <div class="hint-pill" id="hintPill">转一转，找找小蓝灯和蓝色礼物盒</div>
 
+  <a class="mobileHome" href="./index.html">← 手绘版</a>
+  <style>.mobileHome{display:none}@media(max-width:760px){.hint-pill{bottom:82px}.mobileHome{display:block;position:fixed;right:14px;bottom:max(16px,env(safe-area-inset-bottom));padding:11px 16px;background:#171e30db;color:#ffdfa0;border:1px solid #ffc96a80;border-radius:30px;text-decoration:none;font-size:13px;z-index:12}body.ui-hidden .mobileHome{display:none}}</style>
   <aside class="hud-panel" id="hudPanel" aria-label="点云圣诞树控制面板">
     <div class="panel-header">
       <div class="panel-title-wrap">
@@ -974,7 +1002,7 @@
           type="text"
           id="textInput"
           class="nebula-input"
-          value="717，圣诞快乐"
+          value="朋友，圣诞快乐"
           maxlength="40"
           placeholder="输入环绕星云文字（留空隐藏）"
           autocomplete="off"
@@ -1173,8 +1201,17 @@
   <button type="button" class="ui-restore-btn" id="btnRestoreUi" title="显示控制面板 (H)">显示面板</button>
 
   <script>
+    function showReturn(){
+     if(window.__TREE_3D_READY__ || document.getElementById('returnLink')) return;
+     const link=document.createElement('a');link.id='returnLink';link.href='./index.html';link.textContent='← 返回手绘版';
+     link.style.cssText='color:#ffe2a4;padding:12px';document.getElementById('loadingOverlay').appendChild(link);
+    }
+    document.getElementById('canvas').addEventListener('webglcontextcreationerror',()=>{
+     document.getElementById('loadingText').textContent='当前浏览器无法启动 3D，可以继续玩手绘版'; showReturn();
+    });
+    setTimeout(showReturn,8000);
     setTimeout(function () {
-      if (!window.__TREE_3D_READY__) {
+      if (!window.__TREE_3D_READY__ && !document.getElementById("loadingText").textContent.includes("无法启动")) {
         var lt = document.getElementById("loadingText");
         if (lt) lt.textContent = "3D 引擎加载超时，请检查网络连接后刷新";
       }
@@ -2529,7 +2566,13 @@
         scale[idx] = sVal;
       }
 
+      let lamp;
       function fillBauble(cursor, cx, cy, cz, bRadius, count, ballTone) {
+        const distance = Math.hypot(cx + .22, cy - 1.38, cz - 1.06);
+        if (cursor.i + count <= cursor.end && (!lamp || distance < lamp.distance)) {
+          lamp = { x: cx, y: cy, z: cz, start: cursor.i, end: cursor.i + count, distance };
+        }
+
         for (let k = 0; k < count && cursor.i < cursor.end; k++) {
           const fi = (k + 0.5) / count;
           const phi = Math.acos(1 - 2 * fi);
@@ -3677,7 +3720,7 @@
         czSum / CROWN_COUNT
       );
 
-      return { pos, tone, scale, crownCenter };
+      return { pos, tone, scale, crownCenter, lamp };
     }
 
     const shapeCache = new Map();
@@ -3739,6 +3782,7 @@
         aScatterPos: new THREE.BufferAttribute(scatterPos, 3),
         aRole: new THREE.BufferAttribute(role, 1),
         aTone: new THREE.BufferAttribute(tone, 1),
+        aLamp:new THREE.BufferAttribute(new Uint8Array(TREE_TOTAL_COUNT).fill(1,initData.lamp.start,initData.lamp.end),1),
         aTargetTone: new THREE.BufferAttribute(targetTone, 1),
         aScale: new THREE.BufferAttribute(scale, 1),
         aTargetScale: new THREE.BufferAttribute(targetScale, 1),
@@ -3764,6 +3808,7 @@
       attribute vec3 aScatterPos;
       attribute float aRole;
       attribute float aTone;
+      attribute float aLamp;
       attribute float aTargetTone;
       attribute float aScale;
       attribute float aTargetScale;
@@ -4054,6 +4099,7 @@
           if (uLightMode > 0.5 && uLightMode < 1.5 && uLightBg < 0.5) {
             baseOrn = mix(baseOrn, auroraTint, 0.52);
           }
+          if (aLamp > .5 && uMorph >= .9999) baseOrn=vec3(.055,.36,1.0)*1.22;
           if (isTwinkle) {
             float twPulse = clamp(clusterFlash + uAudioBeat * 0.35 + waveGlow * 0.85 + mouseGlow * 0.55, 0.0, 1.45);
             vec3 flashCol = mix(baseOrn, vec3(1.0, 0.98, 0.92), clamp(twPulse * 0.55, 0.0, 0.7));
@@ -4480,7 +4526,7 @@
     /* =========================================================
      * 8. Under-Tree Point-Cloud Gift Zone: 8 Gift Boxes, 2 Candy Canes & Mini Snowman (4,750 Points)
      * ========================================================= */
-    function buildGiftBoxesGeometry() {
+    let giftSpecs; function buildGiftBoxesGeometry() {
       const rng = mulberry32(20261224);
       const specs = [
         // 5 original ground boxes + 1 new ground box + 2 stacked mini gift boxes
@@ -4494,7 +4540,7 @@
         { ang: 0.38, r: 2.55, w: 0.32, h: 0.25, d: 0.30, yaw: -0.24, colIdx: 1, yOffset: 0.42, hasStackedTop: false, pts: 325 }
       ];
       // Total: 3,350 gift box pts + 550 candy cane pts + 850 snowman pts = 4,750 pts
-      const GIFT_COUNT = 4750;
+      giftSpecs=specs; const GIFT_COUNT = 4750;
       const pos = new Float32Array(GIFT_COUNT * 3);
       const scatterPos = new Float32Array(GIFT_COUNT * 3);
       // aKind: 0=wrap, 1=ribbon/bow, 2=cane white, 3=cane red, 4=snowman snow, 5=snowman scarf/band, 6=carrot nose, 7=coal/hat/twigs
@@ -10958,6 +11004,9 @@
       if (!["fir", "helix", "pagoda", "whimsy", "crystal", "aobai"].includes(shapeKey)) return;
       if (shapeKey === currentShapeKey && !immediate) return;
       const targetData = getShapeData(shapeKey);
+      treeAttrs.aLamp.array.fill(0);
+      if(targetData.lamp)treeAttrs.aLamp.array.fill(1,targetData.lamp.start,targetData.lamp.end);
+      treeAttrs.aLamp.needsUpdate=true;
 
       const posAttr = treeAttrs.position;
       const targetPosAttr = treeAttrs.aTargetPos;
@@ -11792,7 +11841,7 @@
         treeRotateSpeed = 0.55;
         rangeRotateSpeed.value = "0.55";
         valRotateSpeed.textContent = "0.55";
-        textInput.value = "717，圣诞快乐";
+        textInput.value = "朋友，圣诞快乐";
         setTextStyle("ring", !immediate);
         if (!silent) showToast("🎄 已还原唯美圣诞星尘树");
         updateMemeButtonStates();
@@ -11819,6 +11868,63 @@
       triggerMeme(urlMeme, { silent: true, immediate: true });
     } else {
       updateMemeButtonStates();
+    }
+
+    const giftLetterDialog = document.getElementById("giftLetter");
+    const lightPoint = new THREE.Vector3();
+    const lightAxis = new THREE.Vector3(0, 1, 0);
+    let lightActive = false, lightX, lightY;
+    function updateSecret() {
+      const u = sharedUniforms;
+      lightActive = u.uIntro.value >= .9999 &&
+        u.uMorph.value >= 1 && u.uScatter.value <= .02;
+      if (!lightActive) return;
+
+      // Only project the hit area. The tree shader draws the lamp itself.
+      camera.updateMatrixWorld();
+      if(!getShapeData(currentShapeKey).lamp){lightX=lightY=-999;return;}
+      lightPoint.copy(getShapeData(currentShapeKey).lamp)
+        .applyAxisAngle(lightAxis, u.uTreeRot.value * (1-u.uScatter.value)).project(camera);
+      if (Math.abs(lightPoint.z) > 1) { lightActive = false; return; }
+      lightX = (1 + lightPoint.x) * innerWidth / 2;
+      lightY = (1 - lightPoint.y) * innerHeight / 2;
+    }
+    function nearSecret(e) {
+      return lightActive && Math.hypot(e.clientX-lightX, e.clientY-lightY) <
+        (e.pointerType === "touch" ? 23 : 14);
+    }
+
+
+    const giftRaycaster = new THREE.Raycaster();
+    const giftPointer = new THREE.Vector2();
+    const giftHit = new THREE.Vector3();
+    const giftAxis = new THREE.Vector3(0, 1, 0);
+    const giftLocalRay = new THREE.Ray();
+    const giftBounds = giftSpecs.map(gift => ({
+      color: gift.colIdx,
+      center: new THREE.Vector3(Math.cos(gift.ang) * gift.r, -3.22 + gift.yOffset + gift.h / 2, Math.sin(gift.ang) * gift.r),
+      yaw: gift.yaw,
+      box: new THREE.Box3(new THREE.Vector3(-gift.w/2-.07,-gift.h/2-.06,-gift.d/2-.07),
+        new THREE.Vector3(gift.w/2+.07,gift.h/2+.16,gift.d/2+.07))
+    }));
+    function nearBlueGift(e) {
+      if (!lightActive) return false;
+      const rect = canvas.getBoundingClientRect();
+      giftPointer.set((e.clientX-rect.left)*2/rect.width-1, 1-(e.clientY-rect.top)*2/rect.height);
+      giftRaycaster.setFromCamera(giftPointer, camera);
+      const rotation = -sharedUniforms.uTreeRot.value * (1-sharedUniforms.uScatter.value);
+      let nearest = Infinity;
+      let color = null;
+      for (const gift of giftBounds) {
+        giftLocalRay.copy(giftRaycaster.ray);
+        giftLocalRay.origin.applyAxisAngle(giftAxis, rotation).sub(gift.center).applyAxisAngle(giftAxis, gift.yaw);
+        giftLocalRay.direction.applyAxisAngle(giftAxis, rotation + gift.yaw);
+        if (giftLocalRay.intersectBox(gift.box, giftHit)) {
+          const distance = giftHit.distanceToSquared(giftLocalRay.origin);
+          if (distance < nearest) { nearest = distance; color = gift.color; }
+        }
+      }
+      return color === 2;
     }
 
     let pointerDownX = 0;
@@ -11856,7 +11962,7 @@
       if (!wasDown || e.target !== renderer.domElement) return;
       const moveD = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
       const elapsedMs = performance.now() - pointerDownMs;
-      if (moveD < 6 && elapsedMs < 320) {
+      if (moveD < (e.pointerType==="touch"?11:6) && elapsedMs < 420) { if(nearSecret(e)||nearBlueGift(e)){window.openWinterLetter(nearBlueGift(e));return;}
         const hit = projectPointerToTargetPlane(e.clientX, e.clientY, rayHitPoint);
         if (hit && hit.y >= -3.5 && hit.y <= 4.4 && Math.hypot(hit.x, hit.z) <= 3.6) {
           audio.ensureCtx(true);
@@ -11913,6 +12019,9 @@
 
     setTimeout(() => hintPill.classList.add("fade-out"), 6500);
 
+    if (matchMedia('(max-width: 760px)').matches) {
+      hudPanel.classList.add("collapsed");btnCollapse.textContent="展开";
+    }
     btnCollapse.addEventListener("click", () => {
       const collapsed = hudPanel.classList.toggle("collapsed");
       btnCollapse.textContent = collapsed ? "展开" : "收起";
@@ -12009,7 +12118,7 @@
       valScatter.textContent = "0.00";
 
       setLightMode("spiral");
-      textInput.value = "717，圣诞快乐";
+      textInput.value = "朋友，圣诞快乐";
       setTextStyle("ring", true);
       setTreeShape("fir");
       setSceneExtrasVisible(true);
@@ -12023,7 +12132,7 @@
       updateMemeButtonStates();
     });
 
-    window.addEventListener("keydown", (e) => {
+    window.addEventListener("keydown", (e) => { if(document.querySelector("dialog[open]"))return;
       if (e.target && typeof e.target.matches === "function" && e.target.matches("input, textarea")) return;
       if (e.key === "h" || e.key === "H") {
         toggleHideUi();
@@ -12314,6 +12423,7 @@
         }
       }
 
+      updateSecret();
       composer.render();
 
       if (!firstFrameDone) {
@@ -12325,5 +12435,328 @@
 
     animate();
   </script>
+<dialog id="giftLetter" aria-labelledby="giftLetterTitle">
+  <h2 id="giftLetterTitle">朋友，圣诞快乐。</h2>
+  <p>你发现了树上的小秘密。</p>
+  <p>愿你在这个冬天，有热腾腾的晚餐，也有说不完的开心事。</p>
+  <p>送你一场不会融化的雪。<br>圣诞快乐！</p>
+  <div class="gift-actions">
+    <button type="button" data-gift-game>小游戏</button>
+    <form method="dialog"><button>收好这封信</button></form>
+  </div>
+</dialog>
+<dialog class="game" aria-labelledby="game-title">
+  <h2 id="game-title">猫猫接礼物</h2>
+  <div class="game-hud">
+    <span>分数 <strong id="score">0</strong></span>
+    <span>时间 <strong id="time">30</strong> 秒</span>
+  </div>
+  <div class="game-field" tabindex="0" aria-label="游戏区域。使用左右方向键移动猫猫">
+    <canvas width="400" height="290" aria-hidden="true"></canvas>
+    <div class="game-overlay">
+      <p class="game-result" role="status"></p>
+      <button class="start-game" type="button">开始游戏</button>
+    </div>
+  </div>
+  <p class="gift-goal">单局达到 <strong>300 分</strong>，就可以截图来找我兑换圣诞礼物。</p>
+  <p class="game-guide">左右拖动猫猫，也可以按键盘 ← →。</p>
+  <ul class="gift-values" aria-label="礼物分数">
+    <li><i class="gift-pink" aria-hidden="true"></i>粉色 10 分</li>
+    <li><i class="gift-green" aria-hidden="true"></i>绿色 20 分</li>
+    <li><i class="gift-gold" aria-hidden="true"></i>金色 50 分</li>
+  </ul>
+  <form method="dialog"><button class="close">返回礼物信</button></form>
+</dialog>
+<script>
+(()=>{
+const ratio = Math.min(window.devicePixelRatio || 1, 2);
+const TAU = Math.PI * 2;
+const game = document.querySelector('.game');
+const field = game.querySelector('.game-field');
+const gameCanvas = field.querySelector('canvas');
+const g = gameCanvas.getContext('2d');
+const startButton = game.querySelector('.start-game');
+const overlay = game.querySelector('.game-overlay');
+const result = game.querySelector('.game-result');
+const scoreLabel = game.querySelector('#score');
+const timeLabel = game.querySelector('#time');
+const gw = 400, gh = 290, catchY = 250, roundSeconds = 30, targetScore = 300;
+gameCanvas.width = gw * ratio;
+gameCanvas.height = gh * ratio;
+g.scale(ratio, ratio);
+const gifts = [
+  {color:'#ff759d', dark:'#b73965', ribbon:'#ffe2bd', points:10},
+  {color:'#70ddae', dark:'#309477', ribbon:'#fff1bd', points:20},
+  {color:'#ffd474', dark:'#c78939', ribbon:'#fff6df', points:50}
+];
+const pressed = new Set();
+const snowfall = Array.from({length:34},()=>[Math.random()*gw,Math.random()*gh,Math.random()*1.7+.3]);
+let falling = [], bursts = [], catX = gw/2, dragging = null;
+let total = 0, elapsed = 0, spawnIn = 0, lastTick = 0, gameFrame = 0;
+let playing = false;
+
+function oval(x,y,rx,ry,color) {
+  g.beginPath();
+  g.ellipse(x,y,rx,ry,0,0,TAU);
+  g.fillStyle=color;
+  g.fill();
+}
+function shape(points,color) {
+  g.beginPath();
+  g.moveTo(...points[0]);
+  for (const point of points.slice(1)) g.lineTo(...point);
+  g.closePath();
+  g.fillStyle=color;
+  g.fill();
+}
+function stroke(draw,color,width) {
+  g.beginPath();
+  draw();
+  g.strokeStyle=color;
+  g.lineWidth=width;
+  g.lineCap='round';
+  g.stroke();
+}
+function kittenFace(paint, blink=false) {
+  function ellipse(x,y,rx,ry,color) {
+    paint.beginPath();
+    paint.ellipse(x,y,rx,ry,0,0,TAU);
+    paint.fillStyle=color;
+    paint.fill();
+  }
+  function curve(color,width,path) {
+    paint.beginPath();
+    path();
+    paint.strokeStyle=color;
+    paint.lineWidth=width;
+    paint.lineCap='round';
+    paint.stroke();
+  }
+  const cream='#fff5e8', lilac='#b3b4e4', rose='#f8abc7', ink='#423753';
+  for (const side of [-1,1]) {
+    paint.save();
+    paint.scale(side,1);
+    paint.beginPath();
+    paint.moveTo(14,-13);
+    paint.quadraticCurveTo(26,-30,32,-29);
+    paint.quadraticCurveTo(38,-27,34,-3);
+    paint.closePath();
+    paint.fillStyle=lilac;
+    paint.fill();
+    ellipse(27,-16,5.7,8.3,rose);
+    paint.restore();
+  }
+  const fur=paint.createLinearGradient(0,-18,0,24);
+  fur.addColorStop(0,'#fffcf4');
+  fur.addColorStop(1,'#ffe2e1');
+  ellipse(0,2,34,24,fur);
+  paint.save();
+  paint.beginPath();
+  paint.ellipse(0,2,34,24,0,0,TAU);
+  paint.clip();
+  ellipse(-25,-16,18,17,lilac);
+  ellipse(26,-19,13,13,'#c2c7ed');
+  paint.restore();
+  for (const side of [-1,1]) {
+    const x=side*12;
+    if (blink) curve(ink,2,()=>{paint.moveTo(x-4,4);paint.quadraticCurveTo(x,0,x+4,4);});
+    else {
+      ellipse(x,2,4.7,6.1,ink);
+      ellipse(x-1.1,-.1,1.65,1.9,'#ffffff');
+      ellipse(x+1.7,4.1,.75,.85,'#b7baff');
+    }
+    ellipse(side*22,10,6.4,3.8,rose);
+    curve('#a79ab6',1.15,()=>{
+      paint.moveTo(side*22,9);paint.lineTo(side*31,7);
+      paint.moveTo(side*23,13);paint.lineTo(side*31,14);
+    });
+  }
+  ellipse(-4,11,5,4,cream);
+  ellipse(4,11,5,4,cream);
+  ellipse(0,8.5,2.9,2,'#af6789');
+  curve(ink,1.4,()=>{
+    paint.moveTo(0,10);paint.quadraticCurveTo(0,16,-5,13);
+    paint.moveTo(0,10);paint.quadraticCurveTo(0,16,5,13);
+  });
+}
+
+function drawCat() {
+  g.save();
+  g.translate(catX,gh-12);
+  oval(0,0,47,7,'#0a193677');
+  stroke(()=>{g.moveTo(18,-7);g.bezierCurveTo(51,-1,56,-25,40,-25);},'#b4b8e5',10);
+  oval(0,-15,26,19,'#fff0e5');
+  oval(0,-18,24,8,'#7daee0');
+  oval(0,-17,5.5,5,'#f7cd7b');
+  g.save();
+  g.translate(0,-43+(playing?Math.sin(elapsed*5)*.8:0));
+  kittenFace(g,playing && elapsed%3.7>3.57);
+  g.restore();
+  shape([[-31,-17],[31,-17],[26,-1],[-26,-1]],'#ad714e');
+  stroke(()=>{g.moveTo(-26,-8);g.lineTo(26,-8);},'#d8a471',1.4);
+  for (let x=-20;x<=20;x+=8) stroke(()=>{g.moveTo(x,-13);g.lineTo(x-2,-3);},'#d19b6c',1.4);
+  stroke(()=>{g.moveTo(-32,-16);g.lineTo(32,-16);},'#efba81',5);
+  oval(-27,-16,5.5,5.1,'#fff2e7');
+  oval(27,-16,5.5,5.1,'#fff2e7');
+  g.restore();
+}
+
+function drawPresent({x,y,type}) {
+  g.fillStyle=type.dark;
+  g.fillRect(x-12,y-9,24,20);
+  g.fillStyle=type.color;
+  g.fillRect(x-13,y-10,26,6);
+  g.fillRect(x-10,y-4,20,13);
+  g.fillStyle=type.ribbon;
+  g.fillRect(x-2,y-10,4,21);
+  stroke(()=>{
+    g.moveTo(x,y-10); g.bezierCurveTo(x-15,y-12,x-5,y-22,x,y-10);
+    g.bezierCurveTo(x+5,y-22,x+15,y-12,x,y-10);
+  },type.ribbon,1.8);
+}
+function drawGame() {
+  const sky=g.createLinearGradient(0,0,0,gh);
+  sky.addColorStop(0,'#111b3f');
+  sky.addColorStop(1,'#426b9b');
+  g.fillStyle=sky;
+  g.fillRect(0,0,gw,gh);
+  for (const [x,y,r] of snowfall) oval(x,(y+elapsed*13)%gh,r,r,'#e8f4ffa8');
+  oval(70,gh+2,140,23,'#aac6e8');
+  oval(320,gh+6,186,29,'#d7eaff');
+  for (const gift of falling) drawPresent(gift);
+  drawCat();
+  for (const burst of bursts) {
+    g.globalAlpha=burst.life/.7;
+    g.fillStyle=burst.color;
+    g.font='bold 17px system-ui';
+    g.textAlign='center';
+    g.fillText('+'+burst.points,burst.x,burst.y);
+  }
+  g.globalAlpha=1;
+}
+function boundCat(x) {
+  catX=Math.max(40,Math.min(gw-40,x));
+}
+function positionCat(event) {
+  const rect=gameCanvas.getBoundingClientRect();
+  boundCat((event.clientX-rect.left)*gw/rect.width);
+}
+function spawnGift(first=false) {
+  const r=Math.random();
+  const type=r<.57?gifts[0]:r<.89?gifts[1]:gifts[2];
+  const x=first?catX:17+Math.random()*(gw-34);
+  falling.push({x,y:-15,speed:91+Math.random()*61+elapsed*3,type});
+}
+function tick(now) {
+  const step=Math.max(0,Math.min((now-lastTick)/1000,.05));
+  lastTick=now;
+  elapsed=Math.min(roundSeconds,elapsed+step);
+  if (pressed.has('ArrowLeft')) boundCat(catX-310*step);
+  if (pressed.has('ArrowRight')) boundCat(catX+310*step);
+  spawnIn-=step;
+  if (spawnIn<=0) {
+    spawnGift();
+    if (elapsed>12 && Math.random()<.4) spawnGift();
+    spawnIn=Math.max(.25,.74-elapsed*.016);
+  }
+  for (const gift of falling) {
+    const previous=gift.y;
+    gift.y+=gift.speed*step;
+    if (previous<catchY && gift.y>=catchY && Math.abs(gift.x-catX)<=41) {
+      total+=gift.type.points;
+      scoreLabel.textContent=total;
+      bursts.push({x:gift.x,y:catchY,life:.7,points:gift.type.points,color:gift.type.ribbon});
+      gift.caught=true;
+    }
+  }
+  falling=falling.filter(gift=>!gift.caught && gift.y<gh+18);
+  bursts=bursts.filter(burst=>burst.life>step);
+  for (const burst of bursts) {
+    burst.life-=step;
+    burst.y-=38*step;
+  }
+  timeLabel.textContent=Math.ceil(roundSeconds-elapsed);
+  drawGame();
+  if (elapsed<roundSeconds) gameFrame=requestAnimationFrame(tick);
+  else {
+    playing=false;
+    result.textContent = total >= targetScore
+      ? '拿到 '+total+' 分！截图来找我兑换圣诞礼物 🎁'
+      : '拿到 '+total+' 分，离兑换还差 '+(targetScore-total)+' 分。';
+    startButton.textContent='再玩一局';
+    overlay.hidden=false;
+    startButton.focus();
+  }
+}
+function resetGame() {
+  cancelAnimationFrame(gameFrame);
+  playing=false;
+  pressed.clear();
+  dragging=null;
+  falling=[];
+  bursts=[];
+  catX=gw/2;
+  total=0;
+  elapsed=0;
+  spawnIn=.55;
+  scoreLabel.textContent='0';
+  timeLabel.textContent=roundSeconds;
+  drawGame();
+}
+const giftLetter = document.getElementById('giftLetter');
+document.querySelector('[data-gift-game]').addEventListener('click',()=>{
+  giftLetter.close();
+  resetGame();
+  result.textContent='';
+  startButton.textContent='开始游戏';
+  overlay.hidden=false;
+  game.showModal();
+  startButton.focus();
+});
+startButton.addEventListener('click',()=>{
+  resetGame();
+  playing=true;
+  overlay.hidden=true;
+  field.focus();
+  spawnGift(true);
+  lastTick=performance.now();
+  gameFrame=requestAnimationFrame(tick);
+});
+game.addEventListener('close',()=>{
+  resetGame();
+  giftLetter.showModal();
+});
+field.addEventListener('keydown',event=>{
+  if (!playing || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault();
+  pressed.add(event.key);
+});
+field.addEventListener('keyup',event=>pressed.delete(event.key));
+field.addEventListener('blur',()=>pressed.clear());
+field.addEventListener('pointerdown',event=>{
+  if (!playing || dragging!==null || event.button!==0) return;
+  dragging=event.pointerId;
+  field.setPointerCapture(event.pointerId);
+  positionCat(event);
+});
+field.addEventListener('pointermove',event=>{
+  if (playing && (dragging===event.pointerId || event.pointerType==='mouse')) positionCat(event);
+});
+field.addEventListener('lostpointercapture',()=>{ dragging=null; });
+
+})();
+</script>
+
+<script>
+window.openWinterLetter=function(withGame){
+ const letter=document.getElementById('giftLetter');
+ letter.querySelector('[data-gift-game]').hidden=!withGame;
+ const x=e=>{if(e.detail&&performance.now()-stamp<200){e.preventDefault();e.stopImmediatePropagation()}};
+ const stamp=performance.now();
+ letter.addEventListener('click',x,true);
+ setTimeout(()=>letter.removeEventListener('click',x,true),220);
+ letter.showModal();
+}
+</script>
 </body>
 </html>
